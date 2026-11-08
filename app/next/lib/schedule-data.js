@@ -68,6 +68,7 @@ export const getScheduleData = async function (context) {
         }
         allTeams(where: {league: $leagueCriteria}) {
           id
+          name
           color
         }
       }`,

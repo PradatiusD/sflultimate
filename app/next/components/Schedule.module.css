@@ -1,0 +1,196 @@
+.teamFilter {
+  border-width: 3px;
+  box-shadow: 0 0 0 1px var(--bs-border-color);
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--bs-body-color);
+  background: var(--bs-body-bg);
+}
+
+.teamFilter[aria-pressed='true'] {
+  background: var(--bs-secondary-bg);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.teamRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.teamRow a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  justify-self: start;
+  text-decoration: none;
+}
+
+.teamDot {
+  flex: 0 0 1rem;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid #868e96;
+  border-radius: 50%;
+}
+
+.teamRow strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.entries [data-schedule-date] {
+  scroll-margin-top: 10rem;
+}
+
+.gameAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0.25rem 0.125rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.gameAction:hover,
+.gameAction:focus-visible {
+  text-decoration: underline;
+}
+
+@media screen and (max-width: 767.98px) {
+  .entries {
+    overflow: visible;
+  }
+
+  .entries table,
+  .entries tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .entries thead {
+    display: none;
+  }
+
+  .entries tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 0.75rem;
+    background: var(--bs-body-bg);
+    box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.08);
+  }
+
+  .entries tbody tr > td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .entries td:nth-child(-n + 3) {
+    display: none;
+  }
+
+  .entries td:nth-child(n + 4) {
+    grid-column: 1 / -1;
+  }
+
+  .entries tbody .dateHeading,
+  .entries tbody .timeHeading {
+    display: block;
+    margin: 1.5rem 0 0.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .entries tbody .timeHeading {
+    margin: 1rem 0 0.5rem;
+  }
+
+  .entries .dateHeading th,
+  .entries .timeHeading th {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    white-space: normal;
+  }
+
+  .entries td:nth-child(5) {
+    grid-row: 1;
+  }
+
+  .entries td:nth-child(4) {
+    grid-row: 2;
+    margin: 0.5rem 0;
+    font-size: 1.125rem;
+  }
+
+  .entries tbody .gameCard {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .entries .gameCard td:nth-child(4) {
+    margin: 0.25rem 0 0;
+    padding-top: 0.875rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .location {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--bs-secondary-color);
+    text-decoration: none;
+  }
+
+  a.location:hover,
+  a.location:focus-visible {
+    text-decoration: underline;
+  }
+
+  .fieldName {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--bs-body-color);
+  }
+
+  .entries .gameCard td:nth-child(5) {
+    grid-column: 1;
+    align-self: center;
+  }
+
+  .entries .gameCard td:nth-child(6) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .entries td:nth-child(6) a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
