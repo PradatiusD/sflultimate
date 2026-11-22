@@ -42,7 +42,7 @@ const leagueSections = [
 ]
 
 function HeaderNavigation (props) {
-  const { section, leagues, logoSrc = '/images/sflultimate-logo-pink-flamingo.png', logoAlt = 'South Florida Ultimate logo', showNotification = true } = props
+  const { section, leagues, logoSrc = '/images/sflultimate-colored-logo.svg', logoAlt = 'South Florida Ultimate logo', showNotification = true } = props
 
   const headerNavLinks = navLinks.slice()
   if (Array.isArray(leagues) && leagues.find(l => l.active)) {

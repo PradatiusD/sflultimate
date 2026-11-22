@@ -1,5 +1,5 @@
 import { showDate, showHourMinute, showWeekday } from '../lib/utils'
-import { Fragment, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { buildTeamUrl } from '../lib/team-utils'
 import { buildGameUrl } from '../lib/game-url'
 import styles from './Schedule.module.css'
@@ -31,15 +31,24 @@ export const Schedule = function (props) {
     if (!times.has(timeLabel)) times.set(timeLabel, [])
     times.get(timeLabel).push(entry)
   })
-  const jumpToToday = () => {
-    const today = new Date(showDate(new Date()))
-    const dates = Array.from(dateGroups.keys())
-    const date = dates.find(date => new Date(date) >= today) || dates[dates.length - 1]
-    if (!date) return
+  const today = new Date(showDate(new Date()))
+  const dates = Array.from(dateGroups.keys())
+  const todayDate = dates.find(date => new Date(date) >= today) || dates[dates.length - 1]
+  const jumpToToday = useCallback(() => {
+    if (!todayDate) return
     const target = Array.from(scheduleRef.current.querySelectorAll('[data-schedule-date]'))
-      .find(element => element.dataset.scheduleDate === date && element.getClientRects().length)
+      .find(element => element.dataset.scheduleDate === todayDate && element.getClientRects().length)
     target?.scrollIntoView({ block: 'start' })
-  }
+  }, [todayDate])
+
+  useEffect(() => {
+    const jumpFromHash = () => {
+      if (window.location.hash === '#today') jumpToToday()
+    }
+    jumpFromHash()
+    window.addEventListener('hashchange', jumpFromHash)
+    return () => window.removeEventListener('hashchange', jumpFromHash)
+  }, [jumpToToday])
   return (
     <>
       <div className="container">
@@ -181,7 +190,6 @@ export const Schedule = function (props) {
                                 target={game.location.mapsLocationUrl ? '_blank' : undefined}
                                 rel={game.location.mapsLocationUrl ? 'noopener noreferrer' : undefined}
                               >
-                                <i className="fa-solid fa-location-dot d-md-none" aria-hidden="true"></i>
                                 <span>
                                   <span>{venueName}</span>
                                   {fieldName && <span className={styles.fieldName}> {fieldName}</span>}
@@ -189,7 +197,17 @@ export const Schedule = function (props) {
                               </LocationTag>
                             )}
                           </td>
-                          <td>
+                          <td className={styles.gameActions}>
+                            {game.location?.mapsLocationUrl && (
+                              <a
+                                className={`${styles.mapAction} d-inline-flex d-md-none`}
+                                href={game.location.mapsLocationUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Open in Google Maps <span aria-hidden="true">↗</span>
+                              </a>
+                            )}
                             {hasTeams && (
                               <a className={styles.gameAction} href={buildGameUrl(league, game)}>
                                 {inPast ? 'Recap' : 'Preview'} <span aria-hidden="true">↗</span>

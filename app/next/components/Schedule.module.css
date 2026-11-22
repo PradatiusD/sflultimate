@@ -143,20 +143,35 @@
   }
 
   .entries tbody .gameCard {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    border-radius: 0.25rem;
+    box-shadow: none;
   }
 
   .entries .gameCard td:nth-child(4) {
-    margin: 0.25rem 0 0;
-    padding-top: 0.875rem;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+
+  .gameCard .teamRow a {
+    align-items: baseline;
+    color: var(--bs-body-color);
+  }
+
+  .gameCard .teamRow a:hover {
+    text-decoration: underline;
+  }
+
+  .gameCard .teamDot {
+    flex-basis: 0.75rem;
+    width: 0.75rem;
+    height: 0.75rem;
   }
 
   .location {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    min-height: 44px;
+    display: inline-block;
     font-size: 0.8125rem;
     line-height: 1.5;
     color: var(--bs-secondary-color);
@@ -177,15 +192,32 @@
   }
 
   .entries .gameCard td:nth-child(5) {
-    grid-column: 1;
-    align-self: center;
+    grid-column: 1 / -1;
   }
 
-  .entries .gameCard td:nth-child(6) {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-    align-self: center;
+  .entries .gameCard td:nth-child(5):empty,
+  .entries .gameCard td:nth-child(6):empty {
+    display: none;
+  }
+
+  .entries .gameCard .gameActions {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.25rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--bs-border-color);
+  }
+
+  .gameActions .gameAction,
+  .mapAction {
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .entries td:nth-child(6) a {

@@ -12060,11 +12060,11 @@ textarea.form-control-lg {
   top: 8px;
   z-index: 1040;
   left: 50%;
-  width: 170px;
-  margin-left: -85px;
+  width: 100px;
+  margin-left: -50px;
 }
 .mobile-logo img {
-  width: 170px;
+  width: 100px;
   max-width: 100%;
   display: block;
   margin: 0 auto;
@@ -12160,10 +12160,11 @@ textarea.form-control-lg {
   z-index: 1040;
 }
 .navbar-brand-centered img {
-  max-width: 120px;
+  width: 100px;
+  max-width: 100%;
   position: absolute;
   top: -26px;
-  right: -19px;
+  right: 0;
 }
 
 .modal {
