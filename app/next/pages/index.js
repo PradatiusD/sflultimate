@@ -163,7 +163,7 @@ export default function Homepage (props) {
   const showSignupLeague = activeLeagues.find(function (league) {
     return league.isActive && league.canRegister
   })
-  const showStandings = false
+  const showStandings = true
 
   return (
     <>
