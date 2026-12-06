@@ -28,6 +28,7 @@ export async function getLeagueStats (context) {
         }
         allTeams(where: {league: $leagueCriteria}) {
           id
+          name
           color
           players {
             id
@@ -47,16 +48,53 @@ export async function getLeagueStats (context) {
   const { Game, PlayerGameStat } = global.sflKeystone.lists
   const games = await Game.adapter.model.find({
     league: { $in: results.data.allLeagues.map(league => league.id) }
-  }).select('_id').lean()
+  }).select('_id homeTeam awayTeam homeTeamScore awayTeamScore homeTeamForfeit awayTeamForfeit').lean()
   const stats = await PlayerGameStat.adapter.model.find({
     game: { $in: games.map(game => game._id) }
-  }).select('scores assists defenses player').populate('player', 'gender').lean()
-  const playerGameStats = stats.map(stat => ({
-    scores: stat.scores ?? null,
-    assists: stat.assists ?? null,
-    defenses: stat.defenses ?? null,
-    player: stat.player ? { id: stat.player._id.toString(), gender: stat.player.gender ?? null } : null
-  }))
+  }).select('game scores assists defenses player').populate('player', 'gender').lean()
+
+  const rosters = new Map(results.data.allTeams.map(team => [team.id, new Set(team.players.map(player => player.id))]))
+  const attributionGaps = new Map()
+  for (const game of games) {
+    if (game.homeTeamForfeit || game.awayTeamForfeit) continue
+    if (!Number.isFinite(game.homeTeamScore) || !Number.isFinite(game.awayTeamScore)) continue
+    const homeId = game.homeTeam?.toString()
+    const awayId = game.awayTeam?.toString()
+    if (homeId === awayId || !rosters.has(homeId) || !rosters.has(awayId)) continue
+    attributionGaps.set(game._id.toString(), [
+      { teamId: homeId, points: game.homeTeamScore, scores: game.homeTeamScore, assists: game.homeTeamScore },
+      { teamId: awayId, points: game.awayTeamScore, scores: game.awayTeamScore, assists: game.awayTeamScore }
+    ])
+  }
+  const playerGameStats = stats.filter(stat => stat.player).map(stat => {
+    const playerId = stat.player._id.toString()
+    // Player stats don't store a team. Match only players on exactly one of the two rosters.
+    const matches = attributionGaps.get(stat.game.toString())?.filter(gap => rosters.get(gap.teamId).has(playerId))
+    if (matches?.length === 1) {
+      matches[0].scores -= stat.scores ?? 0
+      matches[0].assists -= stat.assists ?? 0
+    }
+    return {
+      scores: stat.scores ?? null,
+      assists: stat.assists ?? null,
+      defenses: stat.defenses ?? null,
+      player: { id: playerId, gender: stat.player.gender ?? null }
+    }
+  })
+  const teamTotals = new Map(results.data.allTeams.map(({ id, name }) => [id, { id, name, points: 0, scores: 0, assists: 0 }]))
+  // Extra credits cannot fill a gap in another game or for the opposing team.
+  for (const gaps of attributionGaps.values()) {
+    for (const { teamId, points, scores, assists } of gaps) {
+      const totals = teamTotals.get(teamId)
+      totals.points += points
+      totals.scores += Math.max(0, scores)
+      totals.assists += Math.max(0, assists)
+    }
+  }
+  const unattributedStatsByTeam = Array.from(teamTotals.values())
+    .filter(team => team.scores || team.assists)
+    .sort((a, b) => b.scores - a.scores || b.assists - a.assists || a.name.localeCompare(b.name))
+
   for (const stat of playerGameStats) {
     let o
     if (statsGroupedByPlayer[stat.player.id]) {
@@ -103,7 +141,7 @@ export async function getLeagueStats (context) {
     return b.overall - a.overall
   })
 
-  const props = { league, players, statKeysToCompare, awards, playerGameStats }
+  const props = { league, players, statKeysToCompare, awards, playerGameStats, unattributedStatsByTeam }
   await updateWithGlobalServerSideProps(props, context)
   return { props }
 }

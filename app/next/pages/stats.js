@@ -1,6 +1,7 @@
 import { HeaderNavigation } from '../components/Navigation'
 import { getLeagueStats } from '../lib/stat-utils'
 import SeoHead from '../components/SeoHead'
+import StatAttributionNotice from '../components/StatAttributionNotice'
 
 export const getServerSideProps = async (context) => {
   return getLeagueStats(context)
@@ -86,6 +87,7 @@ export default function StatsPage (props) {
       <HeaderNavigation leagues={leagues} />
       <div className="container">
         <h1>{league.title} Stats</h1>
+        <StatAttributionNotice teams={props.unattributedStatsByTeam} />
         {
           playerGameStats.length > 0
             ? (
