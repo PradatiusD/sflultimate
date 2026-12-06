@@ -153,17 +153,29 @@ export const Schedule = function (props) {
                                   {[
                                     { team: game.homeTeam, score: game.homeTeamScore },
                                     { team: game.awayTeam, score: game.awayTeamScore }
-                                  ].map(({ team, score }) => (
-                                    <div key={team.id} className={styles.teamRow}>
-                                      <a href={buildTeamUrl(league, team)}>
-                                        <span className={styles.teamDot} style={{ backgroundColor: team.color }} aria-hidden="true"></span>
-                                        <span>{team.name}</span>
-                                      </a>
-                                      {Number.isFinite(score) && !game.homeTeamForfeit && !game.awayTeamForfeit && (
-                                        <strong aria-label={`Score: ${score}`}>{score}</strong>
-                                      )}
-                                    </div>
-                                  ))}
+                                  ].map(({ team, score }) => {
+                                    const showScore = Number.isFinite(score) && !game.homeTeamForfeit && !game.awayTeamForfeit
+                                    const opponentScore = team.id === game.homeTeam.id ? game.awayTeamScore : game.homeTeamScore
+                                    let result
+                                    if (showScore && team.id === selectedTeamId && Number.isFinite(opponentScore) && score !== opponentScore) {
+                                      result = score > opponentScore ? 'Win' : 'Loss'
+                                    }
+                                    return (
+                                      <div key={team.id} className={styles.teamRow}>
+                                        <a href={buildTeamUrl(league, team)}>
+                                          <span className={styles.teamDot} style={{ backgroundColor: team.color }} aria-hidden="true"></span>
+                                          <span>{team.name}</span>
+                                        </a>
+                                        {showScore && (
+                                          <strong className={result && (result === 'Win' ? 'text-success' : 'text-danger')}>
+                                            <span className="visually-hidden">{result ? `${result}. ` : ''}Score: </span>
+                                            {result && <span aria-hidden="true">{result[0]} </span>}
+                                            {score}
+                                          </strong>
+                                        )}
+                                      </div>
+                                    )
+                                  })}
                                 </div>
                               )
                             }
