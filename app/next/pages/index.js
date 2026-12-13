@@ -160,10 +160,12 @@ export default function Homepage (props) {
     'league-champions-2013-spring.jpg'
   ]
 
-  const showSignupLeague = activeLeagues.find(function (league) {
-    return league.isActive && league.canRegister
-  })
-  const showStandings = true
+  const showStandings = games.some(game =>
+    game.homeTeam && game.awayTeam &&
+    Number.isFinite(game.homeTeamScore) && game.homeTeamScore > 0 &&
+    Number.isFinite(game.awayTeamScore) && game.awayTeamScore > 0
+  )
+  const showSignupLeague = !showStandings && activeLeagues.some(league => league.isActive && league.canRegister)
 
   return (
     <>
