@@ -226,12 +226,13 @@ describe('One-time donations (localhost)', () => {
     cy.contains('button', 'Review donation').should('be.disabled')
   })
 
-  it('links to donations in navigation', () => {
+  it('keeps the donation page reachable without listing it in navigation', () => {
     blockPayment()
     visit()
-    cy.get('header a[href="/donate"]').should('exist')
+    cy.contains('h1', 'Help more people find their place on the field.').should('be.visible')
+    cy.get('header').should('have.length', 1)
     cy.get('footer').should('have.length', 1)
-    cy.get('footer a[href="/donate"]').should('have.length', 1)
+    cy.get('header a[href="/donate"], footer a[href="/donate"]').should('not.exist')
   })
 
   it('traps dialog focus, cancels with Escape, and restores focus without payment', () => {

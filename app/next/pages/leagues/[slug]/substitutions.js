@@ -46,7 +46,8 @@ export const getServerSideProps = async (context) => {
       }`,
     variables
   })
-  const league = JSON.parse(JSON.stringify(results.data.allLeagues[0]))
+  const [league] = results.data.allLeagues
+  if (!league) return { notFound: true }
   LeagueUtils.addLeagueStatus(league, context, true)
   league.canRegister = true
   league.pricingEarlyStudent = 10

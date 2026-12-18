@@ -1,20 +1,20 @@
 describe('Beach Bash', () => {
-  it('fades in the hero logo after a one-second delay', () => {
-    cy.visit('http://localhost:3000/beach-bash-tournament')
-    cy.get('.beach-bash-hero img').should('have.css', 'transition-delay', '1s')
+  it('fades in the hero logo after a three-second delay', () => {
+    cy.visit('/beach-bash-tournament')
+    cy.get('.beach-bash-hero img').should('have.css', 'transition-delay', '3s')
     cy.get('.beach-bash-hero img').should('have.css', 'transition-duration', '0.8s')
     cy.get('.beach-bash-hero img').then(($logo) => {
       const logo = $logo[0]
       const transition = logo.getAnimations().find(animation => animation.transitionProperty === 'opacity')
-      expect(transition, 'opacity transition on page load').to.exist
+      expect(transition, 'opacity transition on page load').not.to.equal(undefined)
       transition.pause()
       transition.currentTime = 500
       expect(Number(getComputedStyle(logo).opacity)).to.equal(0)
-      transition.currentTime = 1400
+      transition.currentTime = 3400
       expect(Number(getComputedStyle(logo).opacity)).to.be.within(0.01, 0.99)
       transition.finish()
     })
-    cy.get('.beach-bash-hero img').should('have.css', 'opacity', '1')
+    cy.get('.beach-bash-hero img').should('have.css', 'opacity', '0.75')
   })
   ;[{ width: 390, version: 'mobile' }, { width: 1440, version: 'desktop' }].forEach(({ width, version }) => {
     it(`selects the ${version} hero video`, () => {
@@ -57,7 +57,7 @@ describe('Beach Bash', () => {
     cy.clock(Date.parse('2027-02-20T14:00:00Z'), ['Date', 'setInterval', 'clearInterval'])
     cy.visit('http://localhost:3000/beach-bash-tournament')
     cy.title().should('contain', 'Beach Bash 2027')
-    cy.get('.photo-copy h3').should('contain', 'February 21st - 22nd, 2027')
+    cy.get('.photo-copy h3').should('contain', 'February 21–22, 2027')
     cy.get('.beach-countdown strong').then(($values) => {
       expect($values.toArray().map(el => el.textContent)).to.deep.equal(['1', '0', '0', '0'])
     })

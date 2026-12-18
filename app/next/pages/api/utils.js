@@ -64,6 +64,8 @@ export async function processPayment (payload, amount) {
 }
 
 export function SendEmail (payload, league) {
+  if (process.env.NODE_ENV === 'development' && process.env.SFL_CYPRESS_SANDBOX === '1') return
+
   const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {

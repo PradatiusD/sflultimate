@@ -124,6 +124,7 @@ export default async function handler (req, res) {
     const normalizedRegistrationLevel = ['Adult with jersey', 'Adult without jersey'].includes(registrationSelection)
       ? 'Adult'
       : registrationSelection
+    const participation = parseInt(req.body.participation, 10)
 
     sanitizedPayload = {
       paymentMethodNonce: req.body.paymentMethodNonce,
@@ -137,7 +138,7 @@ export default async function handler (req, res) {
       throwsLevel: parseInt(req.body.throwsLevel),
       registrationLevel: normalizedRegistrationLevel,
       streetAddress: req.body.streetAddress,
-      participation: parseInt(req.body.participation),
+      participation: Number.isNaN(participation) ? null : participation,
       comments: req.body.comments,
       phoneNumber: req.body.phoneNumber,
       partnerName: (req.body.partnerName || '').trim(),

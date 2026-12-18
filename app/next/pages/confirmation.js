@@ -7,6 +7,8 @@ import { addLeagueToVariables } from '../lib/utils'
 import { updateWithGlobalServerSideProps } from '../lib/global-server-side-props'
 import fireConfetti from '../lib/confetti'
 import SeoHead from '../components/SeoHead'
+import BeachBashSignupButtons, { beachBashDates, beachBashVenue } from '../components/BeachBashSignupButtons'
+import BeachBashVideo from '../components/BeachBashVideo'
 
 export const getServerSideProps = async (context) => {
   const variables = addLeagueToVariables(context)
@@ -60,6 +62,7 @@ export const getServerSideProps = async (context) => {
 
 export default function ConfirmationPage (props) {
   const { league, referer, player, leagues } = props
+  const isWinterBeachLeague = league.slug === 'winter-beach-league-2027'
   const parsedURL = referer ? new URL(referer) : null
   const validPathNames = [
     '/register-team',
@@ -102,13 +105,15 @@ export default function ConfirmationPage (props) {
       image={false}
     />
     <HeaderNavigation leagues={leagues} />
-    <img src="https://d137pw2ndt5u9c.cloudfront.net/keystone/67bbc3865bfcdf00289f58a1-IMG_9589-optimized.jpg" className="img-fluid" alt="" style={{
-      maxHeight: '480px',
-      margin: '1rem auto',
-      borderRadius: '1rem',
-      display: 'block'
-    }}/>
-    <div className="container">
+    {!isWinterBeachLeague && (
+      <img src="https://d137pw2ndt5u9c.cloudfront.net/keystone/67bbc3865bfcdf00289f58a1-IMG_9589-optimized.jpg" className="img-fluid" alt="" style={{
+        maxHeight: '480px',
+        margin: '1rem auto',
+        borderRadius: '1rem',
+        display: 'block'
+      }}/>
+    )}
+    <div className={isWinterBeachLeague ? 'container pt-4' : 'container'}>
       <div className="row">
         <div className="col-md-12">
           <div className="text-center">
@@ -117,7 +122,28 @@ export default function ConfirmationPage (props) {
           </div>
           <p>Please check your email at <strong>{player.email}</strong> for a confirmation email.</p>
           {player.registrationLevel && <p>Registration type: <strong>{player.registrationLevel}</strong></p>}
+          {isWinterBeachLeague && (
+            <BeachBashVideo
+              controls
+              className="d-block w-100 mx-auto rounded mb-4 bg-dark"
+              style={{ maxWidth: '40rem', maxHeight: '28rem', objectFit: 'contain' }}
+            />
+          )}
           {player.shirtSize && player.shirtSize !== 'NA' && <p>Jersey: <strong>{player.registrationLevel === 'Adult' ? 'Added' : 'Included'} (size {player.shirtSize})</strong></p>}
+          {isWinterBeachLeague && (
+            <section id="beach-bash-invite" aria-labelledby="beach-bash-invite-title" className="alert alert-info my-4 p-3 p-md-4">
+              <h2 id="beach-bash-invite-title">Keep the sand season going at Beach Bash 2027</h2>
+              <p className="fw-bold">{beachBashDates} · {beachBashVenue}</p>
+              <p>Round up your league friends for two days of 4v4 mixed beach ultimate (2:2), with pool play, bracket games, and a tournament party on the first night.</p>
+              <p><strong>Captain a team:</strong> Grab your friends and submit a bid. Coming solo? Sign up as a free agent and we&apos;ll do our best to find you a team.</p>
+              <p><strong>Help make Beach Bash happen:</strong> Not planning to play? Volunteer and be part of the crew that puts on the tournament.</p>
+              <div className="d-flex flex-wrap gap-2 mb-3">
+                <BeachBashSignupButtons />
+                <a className="btn btn-outline-primary btn-lg" href="mailto:sflultimate@gmail.com?subject=Beach%20Bash%202027%20Volunteering">Volunteer at Beach Bash</a>
+              </div>
+              <a href="/beach-bash-tournament">Tournament details</a>
+            </section>
+          )}
           <p>Feel free to <strong>share the joy</strong> of having signed up to play! Also don&apos;t forget to follow us on social media!</p>
           <div className="social-icon-links mb-4">
             {socialLinks.map((link) => (

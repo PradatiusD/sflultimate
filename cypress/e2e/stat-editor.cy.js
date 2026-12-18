@@ -1,33 +1,12 @@
 describe('Mobile game stat editor', () => {
-  beforeEach(() => {
-    cy.request({
-      method: 'POST',
-      url: '/admin/api',
-      body: {
-        query: `
-          query {
-            allGames(first: 50, sortBy: scheduledTime_DESC) {
-              id
-              scheduledTime
-              league { slug }
-              homeTeam { id players { id } }
-              awayTeam { id players { id } }
-            }
-          }
-        `
-      }
-    }).then(({ body }) => {
-      assert.isUndefined(body.errors)
-      const game = body.data.allGames.find(game => game.homeTeam?.players.length || game.awayTeam?.players.length)
-      const team = game.homeTeam?.players.length ? game.homeTeam : game.awayTeam
-      const date = new Date(game.scheduledTime).toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
-      cy.wrap({ gameId: game.id, teamId: team.id, leagueSlug: game.league.slug, date }).as('statEditorRoute')
-    })
-  })
+  let route
 
-  it('renders mobile controls and prevents inconsistent stats from saving', function () {
+  before(() => cy.task('seedStatEditor').then(fixture => { route = fixture }))
+  after(() => cy.task('clearFixtures'))
+
+  it('renders mobile controls and prevents inconsistent stats from saving', () => {
     cy.viewport('iphone-x')
-    cy.visit(`/sheets/${this.statEditorRoute.gameId}/${this.statEditorRoute.teamId}/editor`)
+    cy.visit(`/sheets/${route.gameId}/${route.teamId}/editor`)
 
     cy.contains('Enter the final score').should('be.visible')
     cy.get('.mobile-stat-card').should('have.length.greaterThan', 0)
@@ -60,16 +39,16 @@ describe('Mobile game stat editor', () => {
     cy.contains('Stats saved.').should('not.exist')
   })
 
-  it('prints a QR code linking each team sheet to its editor', function () {
-    cy.visit(`/leagues/${this.statEditorRoute.leagueSlug}/sheets?date=${this.statEditorRoute.date}`)
+  it('prints a QR code linking each team sheet to its editor', () => {
+    cy.visit(`/leagues/${route.leagueSlug}/sheets?date=${route.date}`)
 
     cy.get('img[alt^="QR code to enter"]').should('have.length.greaterThan', 0)
     cy.get('img[alt^="QR code to enter"]').first().should('have.attr', 'src').and('match', /^data:image\/png;base64,/)
   })
 
-  it('keeps player names visible after a successful save', function () {
+  it('keeps player names visible after a successful save', () => {
     cy.viewport('iphone-x')
-    cy.visit(`/sheets/${this.statEditorRoute.gameId}/${this.statEditorRoute.teamId}/editor`)
+    cy.visit(`/sheets/${route.gameId}/${route.teamId}/editor`)
 
     cy.get('.mobile-stat-card h2').first().invoke('text').then(playerName => {
       cy.get('.stat-editor-totals span').then(totalElements => {

@@ -16,5 +16,13 @@
 // Import commands.js using ES2015 syntax:
 import './commands'
 
+if (/^(register[.-]|substitution-payment\.|beach-bash\.)/.test(Cypress.spec.name)) {
+  before(() => {
+    const period = Cypress.spec.name === 'register-payment-late.cy.js' ? 'late' : 'regular'
+    cy.task('seedRegistration', period).then(slug => Cypress.env('registrationLeagueSlug', slug))
+  })
+  after(() => cy.task('clearFixtures'))
+}
+
 // Alternatively you can use CommonJS syntax:
 // require('./commands')

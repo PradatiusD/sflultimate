@@ -60,6 +60,26 @@ SMTP_USER=
 ```
 
 
+## Tests and commits
+
+`npm install` enables the Husky pre-commit hook. It runs `npm test`, which
+requires all Node tests and all Cypress specs to pass. `npm run test:node`
+runs just the Node tests; the donation integration tests also need local MongoDB.
+
+For Cypress, start MongoDB on `127.0.0.1:27017`. The specs create their own
+synthetic registration and stat-editor fixtures in `sflultimateV5_cypress`.
+Don't seed this database with production data or run `npm run restore` to
+prepare it.
+
+Set up Braintree Sandbox credentials and reCAPTCHA keys for localhost in `.env`.
+The donation specs need a v2 widget that completes on the sandbox hostname and
+a matching verifier (`NEXT_PUBLIC_RECAPTCHA_V2_SITE_KEY` and
+`RECAPTCHA_V2_SITE_SECRET`). Then start `npm run dev:cypress`
+on port 3000 instead of `npm run dev`. It uses the dedicated test database,
+forces Braintree Sandbox, and prevents outgoing email and Slack notifications.
+Leave it running while committing. If it isn't ready, the hook blocks the commit
+instead of skipping Cypress or targeting your regular dev app.
+
 ## Keystone Links
 
 This project utilizes the Keystone.js CMS system to organize the data schemas.

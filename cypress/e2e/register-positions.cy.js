@@ -15,6 +15,11 @@ describe('Preferred position reminder', () => {
   })
 
   ;['/register', '/substitutions'].forEach(registrationPath => {
+    it(`returns 404 for a missing league on ${registrationPath}`, () => {
+      cy.request({ url: `/leagues/cypress-missing-league${registrationPath}`, failOnStatusCode: false })
+        .its('status').should('eq', 404)
+    })
+
     it(`shows the reminder only when no positions are selected on ${registrationPath}`, () => {
       visitRegistrationForm({ registrationPath, disablePayment: true })
       cy.get('#playerPositionError').should('be.visible')

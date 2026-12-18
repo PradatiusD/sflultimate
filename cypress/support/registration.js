@@ -1,8 +1,7 @@
 export function visitRegistrationForm ({ disablePayment, forcePaymentFailure, registrationPath, period } = {}) {
   cy.viewport('iphone-x')
   registrationPath = registrationPath || '/register'
-  let testUrl = 'http://localhost:3000/leagues/fall-league-2026' + registrationPath
-  testUrl = new URL(testUrl)
+  const testUrl = new URL(`/leagues/${Cypress.env('registrationLeagueSlug')}${registrationPath}`, Cypress.config('baseUrl'))
   if (disablePayment) {
     testUrl.searchParams.set('disable_payment', 'true')
   }
@@ -23,7 +22,7 @@ export function testRegistration ({ disablePayment, expirationDate, expectedPaym
   const { isSubstitution, registrationPeriod } = visitRegistrationForm({ disablePayment, forcePaymentFailure, registrationPath, period })
   cy.get('#firstName').type('Test')
   cy.get('#lastName').type('Robot')
-  const testEmailAddress = 'danielprada2012+sflultimate-test-' + Math.floor(Math.random() * 10000).toString() + '@gmail.com'
+  const testEmailAddress = `sflultimate-test-${Date.now()}@example.test`
   cy.get('#email').type(testEmailAddress)
   cy.get('#gender').select('Male')
   cy.get('#athleticismLevel').select('2')
@@ -96,7 +95,10 @@ export function testRegistration ({ disablePayment, expirationDate, expectedPaym
       .type('12345')
   }
 
+  cy.intercept('POST', `/api${isSubstitution ? '/substitutions' : '/register'}`).as('submitRegistration')
   cy.get('#submitButton').click()
+  cy.wait('@submitRegistration', { responseTimeout: 30000 }).its('response.headers.location')
+    .should('include', expectedPaymentError ? 'error=' : '/confirmation?')
 
   if (!expectedPaymentError) {
     cy.location('pathname', { timeout: 30000 }).should('eq', '/confirmation')
@@ -110,7 +112,7 @@ export function testRegistration ({ disablePayment, expirationDate, expectedPaym
     }
   } else {
     cy.location('search', { timeout: 30000 }).should('include', 'error=')
-    cy.location('pathname').should('eq', '/leagues/fall-league-2026/register')
+    cy.location('pathname').should('eq', `/leagues/${Cypress.env('registrationLeagueSlug')}/register`)
     cy.get('.alert-danger').should('contain.text', expectedPaymentError)
     cy.get('#firstName').should('have.value', 'Test')
     cy.get('#lastName').should('have.value', 'Robot')

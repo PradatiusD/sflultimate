@@ -2,6 +2,8 @@ import { gql } from '@apollo/client'
 import GraphqlClient from '../lib/server-graphql-client'
 import Countdown from 'react-countdown'
 import SeoHead from '../components/SeoHead'
+import BeachBashSignupButtons, { beachBashDates, beachBashVenue } from '../components/BeachBashSignupButtons'
+import BeachBashVideo from '../components/BeachBashVideo'
 import { HeaderNavigation } from '../components/Navigation'
 import { updateWithGlobalServerSideProps } from '../lib/global-server-side-props'
 
@@ -43,18 +45,12 @@ export const getServerSideProps = async () => {
 export default function BeachBashTournament (props) {
   const { teams, leagues } = props
 
-  const content = {
-    seoTitle: 'South Florida Ultimate • Beach Bash 2027',
-    registrationLink: 'https://docs.google.com/forms/d/e/1FAIpQLScbLTF9Yqftj_k1T-5W01BebVx9jPzvgvq4fjXURdmj6Uw5Cg/viewform?usp=sharing',
-    freeAgentLink: 'https://docs.google.com/forms/d/e/1FAIpQLSddNKkDE4-MoU1b8ovO8MyUdxbLgw1svd67Xa4dLFzNtpYIzg/viewform'
-  }
-
   return (
     <>
       <SeoHead
-        title={content.seoTitle}
-        description="Florida's highest-level 4v4 2:2 mixed Beach Ultimate Championship on February 21-22, 2027 at Ft. Lauderdale Beach."
-        ogDescription="Beach Bash is back. Join a 4-on-4 Beach Ultimate tournament on February 21-22, 2027 in Fort Lauderdale."
+        title="South Florida Ultimate • Beach Bash 2027"
+        description={`Florida's highest-level 4v4 2:2 mixed Beach Ultimate Championship on ${beachBashDates} at ${beachBashVenue}.`}
+        ogDescription={`Beach Bash is back. Join a 4-on-4 Beach Ultimate tournament on ${beachBashDates} at ${beachBashVenue}.`}
         path="/beach-bash-tournament"
         image="https://www.sflultimate.com/images/open-graph/2023-beach-bash-tournament.jpg"
       >
@@ -65,12 +61,7 @@ export default function BeachBashTournament (props) {
       </SeoHead>
       <HeaderNavigation leagues={leagues} section="beach-bash" showNotification={false} logoSrc="/images/beach-bash-2025-logo.svg" logoAlt="Beach Bash logo" />
       <section className="bash-video-background">
-        <video autoPlay muted loop playsInline>
-          <source src="https://d137pw2ndt5u9c.cloudfront.net/beach-bash-media/2026-mobile.mp4"
-                  type="video/mp4" media="(max-width: 768px)"/>
-          <source src="https://d137pw2ndt5u9c.cloudfront.net/beach-bash-media/2026-desktop.mp4"
-                  type="video/mp4"/>
-        </video>
+        <BeachBashVideo />
         <div className="container-fluid beach-bash-hero-container">
           <br/>
           <div className="beach-bash-hero text-center py-5">
@@ -102,10 +93,9 @@ export default function BeachBashTournament (props) {
           <h2><Spanify text="Beach Bash is Back!" /></h2>
           <p>Florida’s <strong>highest-level</strong> Beach Ultimate
             Championship.</p>
-          <h3>February 21st - 22nd, 2027<br/>@ <strong>Ft. Lauderdale Beach</strong></h3>
+          <h3>{beachBashDates}<br/>@ <strong>{beachBashVenue}</strong></h3>
           <div className="cta-container">
-            <a className="btn btn-primary btn-lg" target="_blank" href={content.registrationLink}> Submit a Bid</a>
-            <a className="btn btn-primary btn-lg free-agent-btn" target="_blank" href={content.freeAgentLink}> Free Agent Sign Up</a>
+            <BeachBashSignupButtons />
           </div>
         </div>
       </div>
@@ -115,7 +105,7 @@ export default function BeachBashTournament (props) {
           <div className="col-lg-2 col-md-12 offset-lg-1">
           </div>
           <div className="col-lg-8 col-md-12">
-            <p>We are playing in the <strong>heart of the pristine Ft Lauderdale Beach on February 21-22, 2027</strong>.</p>
+            <p>We are playing in the <strong>heart of {beachBashVenue} on {beachBashDates}</strong>.</p>
               <p>The format is <strong>4v4 USA Ultimate rules with a 2:2 gender ratio</strong>. We will have <strong>lined fields</strong> for a guaranteed
                 4 games of first-day pool play and at least 3 games of second-day bracket play.</p>
             <p>Cost: <strong>$500 gets you a 10-person team</strong>. Up to 4 additional people can be added for $50 per player. 14 players maximum per roster.</p>

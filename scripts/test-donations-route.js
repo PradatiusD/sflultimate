@@ -88,7 +88,7 @@ before(async () => {
   keystone = new Keystone({
     name: 'donation-route-test',
     cookieSecret: 'test-only',
-    adapter: new MongooseAdapter({ mongoUri: 'mongodb://127.0.0.1:27017/donation_route_test' })
+    adapter: new MongooseAdapter({ mongoUri: `mongodb://127.0.0.1:27017/donation_route_test_${randomUUID()}` })
   })
   keystone.createList('Donation', require('../app/lists/Donation'))
   keystone.createApolloServer({ schemaName: 'public', dev: true })

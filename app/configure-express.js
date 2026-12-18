@@ -16,4 +16,13 @@ module.exports = function configureExpress (app) {
     }
     next()
   })
+
+  if (process.env.NODE_ENV === 'development' && process.env.SFL_CYPRESS_SANDBOX === '1') {
+    if (process.env.BRAINTREE_ENV !== 'Sandbox' ||
+        process.env.MONGOLAB_URI !== 'mongodb://127.0.0.1:27017/sflultimate_cypress' ||
+        process.env.SMTP_USER || process.env.SMTP_PASSWORD || process.env.SLACK_NOTIFICATION_WEBHOOK) {
+      throw new Error('Unsafe Cypress sandbox configuration. Use npm run dev:cypress.')
+    }
+    app.get('/__cypress_sandbox', (req, res) => res.type('text/plain').send('sflultimate-cypress-sandbox'))
+  }
 }
